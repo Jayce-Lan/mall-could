@@ -19,7 +19,7 @@ public class ProductServiceImpl implements ProductService {
     public ProductVO preview(ProductCreateRequest request) {
         log.info("商品预览 request - {}", JSON.toJSONString(request));
 
-        ProductVO result = new ProductVO(request.getName(), request.getPrice(), request.getStock());
+        ProductVO result = new ProductVO(request.getName(), request.getPrice(), request.getStock(), request.getCategory());
 
         log.info("商品生成成功 result - {}", JSON.toJSONString(result));
 
@@ -33,7 +33,7 @@ public class ProductServiceImpl implements ProductService {
         List<ProductVO> results = new ArrayList<>();
 
         requestsList.forEach(item -> {
-            results.add(new ProductVO(item.getName(), item.getPrice(), item.getStock()));
+            results.add(new ProductVO(item.getName(), item.getPrice(), item.getStock(), item.getCategory()));
         });
 
         log.info("商品生成成功 result - {}", JSON.toJSONString(results));

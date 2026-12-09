@@ -18,4 +18,6 @@ public class ProductVO {
     private BigDecimal price;
 
     private Integer stock;
+
+    private String category;
 }
