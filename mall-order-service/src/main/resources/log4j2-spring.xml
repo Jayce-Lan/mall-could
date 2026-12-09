@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration status="WARN">
+
+    <Properties>
+        <Property name="LOG_HOME">logs</Property>
+        <Property name="APP_NAME">mall-order-service</Property>
+        <Property name="LOG_PATTERN">%d{yyyy-MM-dd HH:mm:ss.SSS} [%t] %-5level %logger{36} [%L] - %msg%n</Property>
+    </Properties>
+
+    <Appenders>
+
+        <!-- 控制台输出 -->
+        <Console name="Console" target="SYSTEM_OUT">
+<!--            <PatternLayout pattern="${LOG_PATTERN}"/>-->
+            <PatternLayout pattern="%highlight{%d{yyyy-MM-dd HH:mm:ss.SSS} [%t] %-5level %logger{36} [%L] - %msg%n}{FATAL=red, ERROR=red, WARN=yellow, INFO=black, DEBUG=green, TRACE=blue}" />
+        </Console>
+
+        <!-- 文件输出 -->
+        <RollingFile
+                name="RollingFile"
+                fileName="${LOG_HOME}/${APP_NAME}.log"
+                filePattern="${LOG_HOME}/${APP_NAME}-%d{yyyy-MM-dd}-%i.log.gz">
+
+            <PatternLayout pattern="${LOG_PATTERN}"/>
+
+            <Policies>
+                <TimeBasedTriggeringPolicy
+                        interval="1"
+                        modulate="true"/>
+
+                <SizeBasedTriggeringPolicy
+                        size="20 MB"/>
+            </Policies>
+
+            <DefaultRolloverStrategy max="14"/>
+
+        </RollingFile>
+
+    </Appenders>
+
+    <Loggers>
+
+        <!-- 项目自己的代码 -->
+        <Logger
+                name="com.mall"
+                level="DEBUG"
+                additivity="false">
+
+            <AppenderRef ref="Console"/>
+            <AppenderRef ref="RollingFile"/>
+
+        </Logger>
+
+        <!-- 第三方框架 -->
+        <Root level="INFO">
+
+            <AppenderRef ref="Console"/>
+            <AppenderRef ref="RollingFile"/>
+
+        </Root>
+
+    </Loggers>
+
+</Configuration>
