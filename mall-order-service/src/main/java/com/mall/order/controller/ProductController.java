@@ -61,6 +61,16 @@ public class ProductController {
     }
 
     /**
+     * 批量添加商品
+     * @param requests
+     * @return
+     */
+    @PostMapping("/createList")
+    public ApiResponse<List<ProductVO>> createList(@Valid @RequestBody List<ProductCreateRequest> requests) {
+        return ApiResponse.success("商品新增成功！", productService.create(requests));
+    }
+
+    /**
      * 根据商品id获取商品
      * @param id 商品id
      * @return 返回结果
@@ -82,6 +92,20 @@ public class ProductController {
                                                           @RequestParam(defaultValue = "1") Integer pageNum,
                                                           @RequestParam(defaultValue = "10") Integer pageSize) {
         return ApiResponse.success(productService.page(name, pageNum, pageSize));
+    }
+
+    /**
+     * 分页查询
+     * @param param 用户传入的条件，json存储，转为字符串传入
+     * @param pageNum 页数
+     * @param pageSize 每页长度
+     * @return 返回分页结果
+     */
+    @PostMapping("/queryByPage2")
+    public ApiResponse<PageResult<ProductVO>> queryByPage2(@RequestParam(required = false) String param,
+                                                          @RequestParam(defaultValue = "1") Integer pageNum,
+                                                          @RequestParam(defaultValue = "10") Integer pageSize) {
+        return ApiResponse.success(productService.page2(param, pageNum, pageSize));
     }
 
     @PostMapping("/updateById")
@@ -108,5 +132,21 @@ public class ProductController {
         entity.setStock(request.getStock());
         productService.update(request.getId(), entity);
         return ApiResponse.success("商品库存修改成功!", null);
+    }
+
+    /**
+     * 修改商品上架状态
+     * @param request 只抓取id、上架状态
+     * @return 返回结果
+     */
+    @PostMapping("/updateStatusById")
+    public ApiResponse<Void> updateStatusById(@RequestBody ProductEntity request) {
+        ProductEntity entity = new ProductEntity();
+        entity.setId(request.getId());
+        entity.setStatus(request.getStatus());
+        productService.update(request.getId(), entity);
+        return ApiResponse.success("商品"
+                + (entity.getStatus() == 1 ? "上架" : "下架")
+                + "成功!", null);
     }
 }

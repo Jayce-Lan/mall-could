@@ -30,6 +30,26 @@
         )
 
     </insert>
+    <insert id="insertByList">
+        INSERT INTO product
+        (
+            name,
+            category,
+            price,
+            stock,
+            status
+        )
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.name},
+            #{item.category},
+            #{item.price},
+            #{item.stock},
+            #{item.status}
+            )
+        </foreach>
+    </insert>
 
 
     <!-- 根据 ID 查询商品 -->
@@ -98,6 +118,84 @@
             </if>
         </where>
 
+    </select>
+    <select id="selectPage2" resultType="com.mall.order.entity.ProductEntity">
+        SELECT
+        id,
+        name,
+        category,
+        price,
+        stock,
+        status,
+        is_deleted,
+        create_time,
+        update_time
+        FROM product
+
+        <where>
+            is_deleted = 0
+
+            <if test="entity.name != null and entity.name != ''">
+                AND name LIKE CONCAT('%', #{entity.name}, '%')
+            </if>
+            <if test="entity.id != null and entity.id != ''">
+                AND id = #{entity.id}
+            </if>
+            <if test="entity.category != null and entity.category != ''">
+                AND category LIKE CONCAT('%', #{entity.category}, '%')
+            </if>
+            <if test="entity.price != null and entity.price != ''">
+                AND price = #{entity.price}
+            </if>
+            <if test="entity.maxPrice != null and entity.maxPrice != ''">
+                <![CDATA[ AND price <= #{entity.maxPrice} ]]>
+            </if>
+            <if test="entity.minPrice != null and entity.minPrice != ''">
+                <![CDATA[ AND price >= #{entity.minPrice} ]]>
+            </if>
+            <if test="entity.stock != null and entity.stock != ''">
+                AND stock = #{entity.stock}
+            </if>
+            <if test="entity.status != null and entity.status != ''">
+                AND status = #{entity.status}
+            </if>
+        </where>
+
+        ORDER BY id DESC
+
+        LIMIT #{offset}, #{pageSize}
+    </select>
+    <select id="count2" resultType="java.lang.Long">
+        SELECT COUNT(1)
+        FROM product
+        <where>
+            is_deleted = 0
+
+            <if test="name != null and name != ''">
+                AND name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="id != null and id != ''">
+                AND id = #{id}
+            </if>
+            <if test="category != null and category != ''">
+                AND category LIKE CONCAT('%', #{category}, '%')
+            </if>
+            <if test="price != null and price != ''">
+                AND price = #{price}
+            </if>
+            <if test="maxPrice != null and maxPrice != ''">
+                <![CDATA[ AND price <= #{maxPrice} ]]>
+            </if>
+            <if test="minPrice != null and minPrice != ''">
+                <![CDATA[ AND price >= #{minPrice} ]]>
+            </if>
+            <if test="stock != null and stock != ''">
+                AND stock = #{stock}
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+        </where>
     </select>
 
 

@@ -14,9 +14,13 @@ public interface ProductService {
 
     ProductVO create(ProductCreateRequest request);
 
+    List<ProductVO> create(List<ProductCreateRequest> requests);
+
     ProductVO getById(Long id);
 
     PageResult<ProductVO> page(String name, Integer pageNum, Integer pageSize);
+
+    PageResult<ProductVO> page2(String param, Integer pageNum, Integer pageSize);
 
     void update(Long id, ProductEntity request);
 

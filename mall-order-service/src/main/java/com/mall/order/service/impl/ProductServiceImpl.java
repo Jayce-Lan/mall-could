@@ -78,6 +78,31 @@ public class ProductServiceImpl implements ProductService {
         return convert(entity);
     }
 
+    /**
+     * 批量插入商品
+     * @param requests 插入的商品列表
+     * @return 最终返回结果
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public List<ProductVO> create(List<ProductCreateRequest> requests) {
+        List<ProductVO> productVOList = new ArrayList<>();
+        List<ProductEntity> productEntityList = new ArrayList<>();
+        requests.forEach(item -> {
+            ProductEntity entity = new ProductEntity();
+            entity.setName(item.getName());
+            entity.setCategory(item.getCategory());
+            entity.setPrice(item.getPrice());
+            entity.setStock(item.getStock());
+            entity.setStatus(1);
+            productEntityList.add(entity);
+            productVOList.add(convert(entity));
+        });
+        int rows = productMapper.insertByList(productEntityList);
+        log.info("数据插入成功！新增商品：{} 条", rows);
+        return productVOList;
+    }
+
     @Override
     public ProductVO getById(Long id) {
         ProductEntity entity = productMapper.selectById(id);
@@ -107,6 +132,28 @@ public class ProductServiceImpl implements ProductService {
 
         long total = productMapper.count(name);
 
+        List<ProductVO> collect = entities.stream()
+                .map(this::convert)
+                .collect(Collectors.toList());
+        return new PageResult<>(total, pageNum, pageSize, collect);
+    }
+
+    @Override
+    public PageResult<ProductVO> page2(String param, Integer pageNum, Integer pageSize) {
+        if (pageNum == null || pageNum < 1) {
+            pageNum = 1;
+        }
+        if (pageSize == null || pageSize < 1) {
+            pageSize = 10;
+        }
+        if (pageSize > 100) {
+            pageSize = 100;
+        }
+        int offset = (pageNum - 1) * pageSize;
+        ProductEntity entity = JSON.parseObject(param, ProductEntity.class);
+
+        List<ProductEntity> entities = productMapper.selectPage2(entity, offset, pageSize);
+        long total = productMapper.count2(entity);
         List<ProductVO> collect = entities.stream()
                 .map(this::convert)
                 .collect(Collectors.toList());

@@ -27,4 +27,8 @@ public class ProductEntity {
     private LocalDateTime createTime;
 
     private LocalDateTime updateTime;
+
+    private BigDecimal minPrice;
+
+    private BigDecimal maxPrice;
 }
