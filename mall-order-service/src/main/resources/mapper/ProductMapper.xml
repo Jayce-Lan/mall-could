@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.mall.order.mapper.ProductMapper">
+
+    <!-- 新增商品 -->
+    <insert id="insert"
+            parameterType="com.mall.order.entity.ProductEntity"
+            useGeneratedKeys="true"
+            keyProperty="id">
+
+        INSERT INTO product
+        (
+            name,
+            category,
+            price,
+            stock,
+            status
+        )
+        VALUES
+        (
+            #{name},
+            #{category},
+            #{price},
+            #{stock},
+            #{status}
+        )
+
+    </insert>
+
+
+    <!-- 根据 ID 查询商品 -->
+    <select id="selectById"
+            resultType="com.mall.order.entity.ProductEntity">
+
+        SELECT
+            id,
+            name,
+            category,
+            price,
+            stock,
+            status,
+            is_deleted,
+            create_time,
+            update_time
+        FROM product
+        WHERE id = #{id}
+          AND is_deleted = 0
+
+    </select>
+
+
+    <!-- 商品分页查询 -->
+    <select id="selectPage"
+            resultType="com.mall.order.entity.ProductEntity">
+
+        SELECT
+        id,
+        name,
+        category,
+        price,
+        stock,
+        status,
+        is_deleted,
+        create_time,
+        update_time
+        FROM product
+
+        <where>
+            is_deleted = 0
+
+            <if test="name != null and name != ''">
+                AND name LIKE CONCAT('%', #{name}, '%')
+            </if>
+        </where>
+
+        ORDER BY id DESC
+
+        LIMIT #{offset}, #{pageSize}
+
+    </select>
+
+
+    <!-- 商品总数 -->
+    <select id="count" resultType="long">
+
+        SELECT COUNT(1)
+        FROM product
+
+        <where>
+            is_deleted = 0
+
+            <if test="name != null and name != ''">
+                AND name LIKE CONCAT('%', #{name}, '%')
+            </if>
+        </where>
+
+    </select>
+
+
+    <!-- 修改商品 -->
+    <update id="updateById"
+            parameterType="com.mall.order.entity.ProductEntity">
+
+        UPDATE product
+
+        <set>
+
+            <if test="name != null">
+                name = #{name},
+            </if>
+
+            <if test="category != null">
+                category = #{category},
+            </if>
+
+            <if test="price != null">
+                price = #{price},
+            </if>
+
+            <if test="stock != null">
+                stock = #{stock},
+            </if>
+
+            <if test="status != null">
+                status = #{status},
+            </if>
+
+        </set>
+
+        WHERE id = #{id}
+        AND is_deleted = 0
+
+    </update>
+
+
+    <!-- 逻辑删除商品 -->
+    <update id="deleteById">
+
+        UPDATE product
+        SET is_deleted = 1
+        WHERE id = #{id}
+          AND is_deleted = 0
+
+    </update>
+
+</mapper>

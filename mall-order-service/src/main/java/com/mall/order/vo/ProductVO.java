@@ -5,6 +5,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 /**
  * 组织返回给客户端的数据
@@ -20,4 +21,10 @@ public class ProductVO {
     private Integer stock;
 
     private String category;
+
+    private Long id;
+
+    private Integer status;
+
+    private LocalDateTime createTime;
 }

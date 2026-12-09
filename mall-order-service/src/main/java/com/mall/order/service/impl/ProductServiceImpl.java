@@ -1,42 +1,156 @@
 package com.mall.order.service.impl;
 
 import com.alibaba.fastjson2.JSON;
+import com.mall.order.common.PageResult;
 import com.mall.order.dto.ProductCreateRequest;
+import com.mall.order.entity.ProductEntity;
+import com.mall.order.exception.BusinessException;
+import com.mall.order.mapper.ProductMapper;
 import com.mall.order.service.ProductService;
 import com.mall.order.vo.ProductVO;
+import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
+
+/**
+ * 1. `@RequiredArgsConstructor`是 Lombok 注解，会为`final`字段生成构造器。
+ * 2. Spring 会通过构造器注入 ProductMapper。
+ * 3. `@Transactional`用于控制数据库事务。
+ * 4. `convert()`用于将 Entity 转换为 VO。
+ * 5. 分页参数进行了基本限制，避免一次查询过多数据。
+ */
 
 @Service
+@RequiredArgsConstructor
 public class ProductServiceImpl implements ProductService {
     private static final Logger log = LoggerFactory.getLogger(ProductServiceImpl.class);
 
+    private final ProductMapper productMapper;
+
     @Override
     public ProductVO preview(ProductCreateRequest request) {
-        log.info("商品预览 request - {}", JSON.toJSONString(request));
-
-        ProductVO result = new ProductVO(request.getName(), request.getPrice(), request.getStock(), request.getCategory());
-
-        log.info("商品生成成功 result - {}", JSON.toJSONString(result));
-
+        ProductVO result = new ProductVO();
+        result.setName(request.getName());
+        result.setCategory(request.getCategory());
+        result.setPrice(request.getPrice());
+        result.setStock(request.getStock());
         return result;
     }
 
     @Override
     public List<ProductVO> previewBatch(List<ProductCreateRequest> requestsList) {
         log.info("商品预览 request - {}", JSON.toJSONString(requestsList));
-
         List<ProductVO> results = new ArrayList<>();
 
         requestsList.forEach(item -> {
-            results.add(new ProductVO(item.getName(), item.getPrice(), item.getStock(), item.getCategory()));
+            ProductVO productVO = new ProductVO();
+            productVO.setName(item.getName());
+            productVO.setCategory(item.getCategory());
+            productVO.setPrice(item.getPrice());
+            productVO.setStock(item.getStock());
+            results.add(productVO);
         });
-
         log.info("商品生成成功 result - {}", JSON.toJSONString(results));
         return results;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public ProductVO create(ProductCreateRequest request) {
+        ProductEntity entity = new ProductEntity();
+
+        entity.setName(request.getName());
+        entity.setCategory(request.getCategory());
+        entity.setPrice(request.getPrice());
+        entity.setStock(request.getStock());
+        entity.setStatus(1);
+
+        productMapper.insert(entity);
+
+        log.info("商品创建成功，商品id：{}, 商品名称：{}", entity.getId(), entity.getName());
+
+        return convert(entity);
+    }
+
+    @Override
+    public ProductVO getById(Long id) {
+        ProductEntity entity = productMapper.selectById(id);
+
+        if (entity == null) {
+            throw new BusinessException(4004, "商品不存在");
+        }
+
+        return convert(entity);
+    }
+
+    @Override
+    public PageResult<ProductVO> page(String name, Integer pageNum, Integer pageSize) {
+        if (pageNum == null || pageNum < 1) {
+            pageNum = 1;
+        }
+        if (pageSize == null || pageSize < 1) {
+            pageSize = 10;
+        }
+        if (pageSize > 100) {
+            pageSize = 100;
+        }
+
+        int offset = (pageNum - 1) * pageSize;
+
+        List<ProductEntity> entities = productMapper.selectPage(name, offset, pageSize);
+
+        long total = productMapper.count(name);
+
+        List<ProductVO> collect = entities.stream()
+                .map(this::convert)
+                .collect(Collectors.toList());
+        return new PageResult<>(total, pageNum, pageSize, collect);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void update(Long id, ProductEntity request) {
+        ProductEntity entity = productMapper.selectById(id);
+        if (entity == null) {
+            throw new BusinessException(4004, "商品不存在");
+        }
+        request.setId(id);
+        int rows = productMapper.updateById(request);
+        if (rows == 0) {
+            throw new BusinessException(4005, "商品修改失败");
+        }
+        log.info("商品修改成功，修改id: {}，成功条数: {}", id, rows);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void delete(Long id) {
+        ProductEntity entity = productMapper.selectById(id);
+        if (entity == null) {
+            throw new BusinessException(4004, "商品不存在");
+        }
+        int rows = productMapper.deleteById(id);
+        if (rows == 0) {
+            throw new BusinessException(4004, "删除失败！");
+        }
+        log.info("商品逻辑删除成功，删除id: {}，删除条数: {}", id, rows);
+    }
+
+    private ProductVO convert(ProductEntity entity) {
+        ProductVO vo = new ProductVO();
+        vo.setId(entity.getId());
+        vo.setName(entity.getName());
+        vo.setCategory(entity.getCategory());
+        vo.setPrice(entity.getPrice());
+        vo.setStock(entity.getStock());
+        vo.setStatus(entity.getStatus());
+        vo.setCreateTime(entity.getCreateTime());
+        return vo;
     }
 }
