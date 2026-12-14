@@ -189,6 +189,75 @@ public class ProductServiceImpl implements ProductService {
         log.info("商品逻辑删除成功，删除id: {}，删除条数: {}", id, rows);
     }
 
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void deductStock(Long productId, Integer quantity) {
+        if (productId == null || quantity == null || quantity <= 0) {
+            throw new BusinessException(4001, "商品ID或扣减数量不合法...");
+        }
+
+        int rows = productMapper.deductStock(productId, quantity);
+
+        if (rows == 0) {
+            throw new BusinessException(4002, "商品不存在、已下架或库存不足！");
+        }
+
+        log.info("库存扣减成功，商品ID: {}, 扣减数量: {}.", productId, quantity);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void deductStockWithVersion(Long productId, Integer quantity) {
+        if (productId == null || quantity == null || quantity <= 0) {
+            throw new BusinessException(4001, "商品ID或扣减数量不合法...");
+        }
+
+        ProductEntity entity = productMapper.selectById(productId);
+
+        if (entity == null) {
+            throw new BusinessException(4004, "商品不存在！");
+        }
+        if (entity.getStock() < quantity) {
+            throw new BusinessException(4004, "商品库存不足！");
+        }
+
+        int newStock = entity.getStock() - quantity;
+
+        int rows = productMapper.updateStockWithVersion(productId, newStock, entity.getVersion());
+
+        if (rows == 1) {
+            log.info("乐观锁扣减成功，商品id：{}，扣减后的剩余库存：{}", productId, newStock);
+            return;
+        }
+
+        log.error("商品库存发生并发冲突，准备重试，商品ID：{}", productId);
+        throw new BusinessException(4004, "库存更新冲突，请稍后重试...");
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void deductStockWithPessimisticLock(Long productId, Integer quantity) {
+        ProductEntity entity = productMapper.selectByIdForUpdate(productId);
+
+        if (entity == null) {
+            throw new BusinessException(4004, "商品不存在！");
+        }
+        if (entity.getStock() < quantity) {
+            throw new BusinessException(4004, "商品库存不足！");
+        }
+
+        ProductEntity update = new ProductEntity();
+        update.setId(productId);
+        update.setStock(entity.getStock() - quantity);
+
+        int rows = productMapper.updateById(update);
+        if (rows == 1) {
+            log.info("悲观锁扣减成功，商品id：{}，扣减后的剩余库存：{}", productId, entity.getStock() - quantity);
+            return;
+        }
+        log.error("悲观锁处理失败！");
+    }
+
     private ProductVO convert(ProductEntity entity) {
         ProductVO vo = new ProductVO();
         vo.setId(entity.getId());

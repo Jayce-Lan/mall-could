@@ -3,6 +3,7 @@ package com.mall.order.controller;
 import com.mall.order.common.ApiResponse;
 import com.mall.order.common.PageResult;
 import com.mall.order.dto.ProductCreateRequest;
+import com.mall.order.dto.StockDeductRequest;
 import com.mall.order.entity.ProductEntity;
 import com.mall.order.service.ProductService;
 import com.mall.order.vo.ProductVO;
@@ -148,5 +149,27 @@ public class ProductController {
         return ApiResponse.success("商品"
                 + (entity.getStatus() == 1 ? "上架" : "下架")
                 + "成功!", null);
+    }
+
+    /**
+     * MySQL原子化
+     * @param request
+     * @return
+     */
+    @PostMapping("/deductStock")
+    public ApiResponse<Void> deductStock(@Valid @RequestBody StockDeductRequest request) {
+        productService.deductStock(request.getProductId(), request.getQuantity());
+        return ApiResponse.success("库存扣减成功！", null);
+    }
+
+    /**
+     * 乐观锁扣减库存
+     * @param request
+     * @return
+     */
+    @PostMapping("/deductStockWithVersion")
+    public ApiResponse<Void> deductStockWithVersion(@Valid @RequestBody StockDeductRequest request) {
+        productService.deductStockWithVersion(request.getProductId(), request.getQuantity());
+        return ApiResponse.success("库存扣减成功！", null);
     }
 }

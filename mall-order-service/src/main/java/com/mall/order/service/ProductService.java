@@ -25,4 +25,10 @@ public interface ProductService {
     void update(Long id, ProductEntity request);
 
     void delete(Long id);
+
+    void deductStock(Long productId, Integer quantity);
+
+    void deductStockWithVersion(Long productId, Integer quantity);
+
+    void deductStockWithPessimisticLock(Long productId, Integer quantity);
 }

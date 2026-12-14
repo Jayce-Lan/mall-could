@@ -20,6 +20,8 @@ public class ProductEntity {
 
     private Integer stock;
 
+    private Integer version;
+
     private Integer status;
 
     private Integer isDeleted;
