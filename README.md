@@ -6,6 +6,7 @@
 
 #### `ProductController` 后的全套链路
 1. MySQL持久化与 `mybatis` 的使用。
+
 2. `@Transactional(rollbackFor = Exception.class)` 事务管理
 
 > `GlobalExceptionHandler` 全局异常处理
@@ -29,7 +30,9 @@ com.mall.order.demo
 ```
 
 1. `UnsafeStockDemo` - 使用 `synchronized` 锁，让线程等待锁释放后执行。
+
 2. `VolatileDemo` - 使用 `volatile` 可以保证某个线程对 变量（running） 的修改能够及时被其他线程观察到；但是，使用volatile声明的变量并不能保证原子性。
+
 3. `AtomicStockDemo` - Java 提供了 `java.util.concurrent.atomic` 包，其中 `AtomicInteger` 可以实现线程安全的整数操作。下表是一些常见用法。
 
 | 方法                            | 作用       |
@@ -79,6 +82,7 @@ ReentrantLock lock = new ReentrantLock(true);
 线程池可以复用线程，并限制并发任务数量。
 
 6. `ThreadPoolConfig` 将线程池交给 Spring 管理。
+
 7. `ProductServiceImpl` 中的 `deductStockWithVersion` 乐观锁。
     - 乐观锁适用场景
     - 核心思想：认为数据冲突不会经常发生，因此不提前锁住数据，而是在更新时检查数据是否已经被其他事务修改。
@@ -87,6 +91,7 @@ ReentrantLock lock = new ReentrantLock(true);
     - 逻辑清楚
     - 一般用于：信息编辑、资料修改、变更冲突不频繁的业务、后台管理系统中的数据更新
     - 对于高并发库存扣减，条件 UPDATE 通常是更直接的方案
+
 8. `ProductServiceImpl` 中的 `deductStockWithPessimisticLock` 悲观锁。
     - 悲观锁的适用场景
     - 核心思想：认为数据很容易发生冲突，所以在操作数据之前，先获取数据库锁。MySQL InnoDB 中常见方式 `select ... for update`
