@@ -182,4 +182,9 @@ public class ProductController {
     public ApiResponse<ProductEntity> queryCacheById(@RequestParam Long productId) {
         return ApiResponse.success(productCacheService.getProductById(productId));
     }
+
+    @PostMapping("/cache/queryById2")
+    public ApiResponse<ProductEntity> queryCacheByIdWithMutex(@RequestParam Long productId) {
+        return ApiResponse.success(productCacheService.getProductWithMutex(productId));
+    }
 }

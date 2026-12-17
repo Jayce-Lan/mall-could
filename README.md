@@ -141,4 +141,8 @@ com.mall.order.demo
     如果每次修改业务数据，都同时更新数据库和缓存，就需要处理两边更新失败、并发覆盖、事务顺序等问题。
     对于普通商品详情缓存，采用更新数据库、删除缓存的方式通常更简单。
 
-3. 缓存穿透
+3. `ProductCacheServiceImpl` - `getProductById` 方法： 防止缓存穿透
+    利用给未查询到的数据做一个短期的赋值，让不存在的id不至于每次都被调用数据库查询。
+
+4. `ProductCacheServiceImpl` - `getProductWithMutex` 方法： 使用互斥锁防止缓存击穿
+    
