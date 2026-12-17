@@ -5,8 +5,10 @@ import com.mall.order.common.PageResult;
 import com.mall.order.dto.ProductCreateRequest;
 import com.mall.order.dto.StockDeductRequest;
 import com.mall.order.entity.ProductEntity;
+import com.mall.order.service.ProductCacheService;
 import com.mall.order.service.ProductService;
 import com.mall.order.vo.ProductVO;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
@@ -22,12 +24,15 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/products")
+@RequiredArgsConstructor
 public class ProductController {
     private final ProductService productService;
 
-    public ProductController(ProductService productService) {
-        this.productService = productService;
-    }
+    private final ProductCacheService productCacheService;
+
+//    public ProductController(ProductService productService) {
+//        this.productService = productService;
+//    }
 
     /**
      * 商品预览
@@ -171,5 +176,10 @@ public class ProductController {
     public ApiResponse<Void> deductStockWithVersion(@Valid @RequestBody StockDeductRequest request) {
         productService.deductStockWithVersion(request.getProductId(), request.getQuantity());
         return ApiResponse.success("库存扣减成功！", null);
+    }
+
+    @PostMapping("/cache/queryById")
+    public ApiResponse<ProductEntity> queryCacheById(@RequestParam Long productId) {
+        return ApiResponse.success(productCacheService.getProductById(productId));
     }
 }

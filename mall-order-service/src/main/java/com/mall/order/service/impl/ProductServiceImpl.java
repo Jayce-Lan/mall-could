@@ -1,6 +1,7 @@
 package com.mall.order.service.impl;
 
 import com.alibaba.fastjson2.JSON;
+import com.mall.order.common.CommonDict;
 import com.mall.order.common.PageResult;
 import com.mall.order.dto.ProductCreateRequest;
 import com.mall.order.entity.ProductEntity;
@@ -11,6 +12,7 @@ import com.mall.order.vo.ProductVO;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,6 +34,8 @@ public class ProductServiceImpl implements ProductService {
     private static final Logger log = LoggerFactory.getLogger(ProductServiceImpl.class);
 
     private final ProductMapper productMapper;
+
+    private final StringRedisTemplate redisTemplate;
 
     @Override
     public ProductVO preview(ProductCreateRequest request) {
@@ -172,6 +176,11 @@ public class ProductServiceImpl implements ProductService {
         if (rows == 0) {
             throw new BusinessException(4005, "商品修改失败");
         }
+        // 修改成功后需要删除原本的商品缓存
+        Boolean delete = redisTemplate.delete(CommonDict.PRODUCT_KEY_PREFIX + id);
+        if (delete) {
+            log.info("商品变更，删除缓存成功...");
+        }
         log.info("商品修改成功，修改id: {}，成功条数: {}", id, rows);
     }
 
@@ -185,6 +194,10 @@ public class ProductServiceImpl implements ProductService {
         int rows = productMapper.deleteById(id);
         if (rows == 0) {
             throw new BusinessException(4004, "删除失败！");
+        }
+        Boolean delete = redisTemplate.delete(CommonDict.PRODUCT_KEY_PREFIX + id);
+        if (delete) {
+            log.info("商品删除，删除缓存成功...");
         }
         log.info("商品逻辑删除成功，删除id: {}，删除条数: {}", id, rows);
     }
